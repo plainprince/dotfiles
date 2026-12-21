@@ -1,0 +1,10 @@
+# build leftovers never belong in this repo (sources are cloned at install time)
+*.o
+*.a
+*.so
+*.orig
+*.rej
+*.patch.orig
+# editor / OS noise
+.DS_Store
+*.swp
