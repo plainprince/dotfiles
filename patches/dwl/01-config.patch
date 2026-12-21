@@ -1,5 +1,5 @@
 diff --git a/config.def.h b/config.def.h
-index 4901e7a..662d232 100644
+index 4901e7a..0c25c16 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -6,25 +6,25 @@
@@ -37,7 +37,7 @@ index 4901e7a..662d232 100644
  };
  
  /* layout(s) */
-@@ -103,46 +103,50 @@ LIBINPUT_CONFIG_TAP_MAP_LMR -- 1/2/3 finger tap maps to left/middle/right
+@@ -103,46 +103,54 @@ LIBINPUT_CONFIG_TAP_MAP_LMR -- 1/2/3 finger tap maps to left/middle/right
  static const enum libinput_config_tap_button_map button_map = LIBINPUT_CONFIG_TAP_MAP_LRM;
  
  /* If you want to use the windows key for MODKEY, use WLR_MODIFIER_LOGO */
@@ -109,10 +109,14 @@ index 4901e7a..662d232 100644
 -	{ MODKEY,                    XKB_KEY_period,      focusmon,         {.i = WLR_DIRECTION_RIGHT} },
 -	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_comma,       tagmon,           {.i = WLR_DIRECTION_LEFT} },
 -	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_period,      tagmon,           {.i = WLR_DIRECTION_RIGHT} },
++
++	/* Screenshots: Super+P full screen, Super+Shift+P region */
++	{ MODKEY,                    XKB_KEY_p,           spawn,            SHCMD("mkdir -p \"$HOME/Pictures/Screenshots\"; f=\"$HOME/Pictures/Screenshots/$(date +%Y%m%d-%H%M%S).png\"; grim \"$f\" && { command -v notify-send >/dev/null 2>&1 && notify-send 'Screenshot saved' \"$f\"; true; }") },
++	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_p,           spawn,            SHCMD("mkdir -p \"$HOME/Pictures/Screenshots\"; f=\"$HOME/Pictures/Screenshots/$(date +%Y%m%d-%H%M%S).png\"; g=$(slurp) && [ -n \"$g\" ] && grim -g \"$g\" \"$f\" && { command -v notify-send >/dev/null 2>&1 && notify-send 'Screenshot saved' \"$f\"; true; }") },
  	TAGKEYS(                     XKB_KEY_1,           0),
  	TAGKEYS(                     XKB_KEY_2,           1),
  	TAGKEYS(                     XKB_KEY_3,           2),
-@@ -152,7 +156,14 @@ static const Key keys[] = {
+@@ -152,7 +160,14 @@ static const Key keys[] = {
  	TAGKEYS(                     XKB_KEY_7,           6),
  	TAGKEYS(                     XKB_KEY_8,           7),
  	TAGKEYS(                     XKB_KEY_9,           8),

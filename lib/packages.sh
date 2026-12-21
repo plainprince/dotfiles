@@ -558,12 +558,12 @@ install_wayland_pkgs() {
 		libpixman-1-dev libfontconfig-dev libfreetype-dev libimlib2-dev libfcft-dev libtllist-dev zlib1g-dev \
 		libxcb1-dev libxcb-icccm4-dev \
 		libpam0g-dev \
-		swaybg wmenu wlr-randr xwayland ;;
+		swaybg wmenu wlr-randr xwayland grim slurp ;;
 	dnf | yum | rpm-ostree) pkg_install_lenient \
 		wlroots-devel wayland-devel wayland-protocols-devel libxkbcommon-devel libinput-devel \
 		pixman-devel fontconfig-devel freetype-devel imlib2-devel fcft-devel tllist-devel zlib-devel \
 		libxcb-devel xcb-util-wm-devel pam-devel \
-		swaybg wmenu wlr-randr xorg-x11-server-Xwayland ;;
+		swaybg wmenu wlr-randr xorg-x11-server-Xwayland grim slurp ;;
 	# ly is built from source (patched): see lib/session.sh
 	# NOTE: the 0.20 library is the versioned 'wlroots0.20' package, not
 	# 'wlroots' (which tracks the latest major and, via paru, matches several
@@ -578,16 +578,16 @@ install_wayland_pkgs() {
 		arch_install_lenient \
 			wlroots0.20 wayland wayland-protocols libxkbcommon libinput pixman fontconfig freetype2 \
 			imlib2 fcft tllist zlib libxcb xcb-util-wm pam \
-			swaybg wlr-randr xorg-xwayland
+			swaybg wlr-randr xorg-xwayland grim slurp
 		;;
 	zypper) pkg_install_lenient wlroots-devel wayland-devel libxkbcommon-devel fcft-devel \
 		imlib2-devel pixman-devel fontconfig-devel freetype2-devel tllist-devel libxcb-devel xcb-util-wm-devel \
 		pam-devel \
-		swaybg wmenu wlr-randr ;;
+		swaybg wmenu wlr-randr grim slurp ;;
 	apk) pkg_install_lenient wlroots-dev wayland-dev wayland-protocols libxkbcommon-dev fcft-dev \
 		imlib2-dev pixman-dev fontconfig-dev freetype-dev tllist-dev \
 		linux-pam-dev libxcb-dev \
-		swaybg wmenu wlr-randr ;;
+		swaybg wmenu wlr-randr grim slurp ;;
 	xbps)
 		# Void versions wlroots like Arch does. 0.20 is what the pinned dwl
 		# needs; an older one at least lets the build reach the pkg-config check.
@@ -595,7 +595,7 @@ install_wayland_pkgs() {
 			|| warn "void: no wlroots 0.19/0.20 package (dwl needs 0.20)"
 		pkg_install_lenient wayland wayland-protocols libxkbcommon libinput pixman \
 			fontconfig freetype imlib2 fcft tllist zlib libxcb xcb-util-wm linux-pam \
-			swaybg wmenu wlr-randr xorg-server-xwayland ;;
+			swaybg wmenu wlr-randr xorg-server-xwayland grim slurp ;;
 	emerge)
 		# portage atoms; USE flags and the wlroots version are the user's call,
 		# so this is best effort and the build step names what is missing.
@@ -603,9 +603,10 @@ install_wayland_pkgs() {
 			x11-libs/libxkbcommon dev-libs/libinput x11-libs/pixman media-libs/fontconfig \
 			media-libs/freetype media-libs/imlib2 gui-libs/fcft dev-libs/tllist sys-libs/zlib \
 			x11-libs/libxcb x11-libs/xcb-util-wm sys-libs/pam \
-			gui-apps/swaybg gui-apps/wmenu x11-misc/wlr-randr x11-base/xwayland ;;
+			gui-apps/swaybg gui-apps/wmenu x11-misc/wlr-randr x11-base/xwayland \
+			gui-apps/grim gui-apps/slurp ;;
 	*)
-		warn "no Wayland package list for $PM ($PM_FAMILY): install wlroots 0.20, wayland, wayland-protocols, libxkbcommon, libinput, pixman, fontconfig, freetype, imlib2, fcft, tllist, zlib, libxcb + xcb-util-wm, pam and swaybg/wmenu, then re-run"
+		warn "no Wayland package list for $PM ($PM_FAMILY): install wlroots 0.20, wayland, wayland-protocols, libxkbcommon, libinput, pixman, fontconfig, freetype, imlib2, fcft, tllist, zlib, libxcb + xcb-util-wm, pam and swaybg/wmenu, grim, slurp, then re-run"
 		;;
 	esac
 	install_wmenu

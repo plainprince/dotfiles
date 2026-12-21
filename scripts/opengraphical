@@ -1,0 +1,115 @@
+#!/bin/sh
+# opengraphical - get back into the dwl desktop from a text terminal.
+#
+# A frozen desktop is usually a compositor without an output: dwl keeps running,
+# but it has nothing to draw on, so the panel keeps the last frame it had.
+# Ctrl+Alt+F2 does not fix that. While another terminal is active dwl holds no
+# DRM master, so it cannot take the output back by itself.
+#
+# This script activates dwl's VT and then bounces the HDMI connector. The kernel
+# reports a hotplug, dwl creates the output again, and every open window is
+# still there. Root is needed for chvt and for /sys/class/drm/.../status.
+#
+#   opengraphical            bring the running session back
+#   opengraphical --restart  stop dwl and return to the login screen (ly)
+#
+# If the monitor reports no EDID, the kernel has only fallback modes and the
+# bounce cannot help: power-cycle the monitor first, as hdmi-fix.sh says.
+
+set -u
+
+drm=/sys/class/drm
+me=$(id -u)
+
+say() { printf 'opengraphical: %s\n' "$*"; }
+die() { printf 'opengraphical: %s\n' "$*" >&2; exit 1; }
+
+root() {
+	if [ "$me" -eq 0 ]; then
+		"$@"
+	else
+		sudo "$@"
+	fi
+}
+
+tty_of() { ps -o tty= -C "$1" 2>/dev/null | grep -v '^?' | head -1 | tr -d ' '; }
+
+# A crashed dwl stays as a zombie with the same name, so skip state Z.
+live_pid() {
+	ps -o pid=,stat= -C "$1" 2>/dev/null | awk '$2 !~ /^Z/ { print $1; exit }'
+}
+
+connector() {
+	for c in "$drm"/card[0-9]*-HDMI-A-*; do
+		[ -e "$c/status" ] || continue
+		[ "$(cat "$c/status" 2>/dev/null)" = connected ] && { printf '%s\n' "$c"; return 0; }
+	done
+	return 1
+}
+
+here=$(tty 2>/dev/null)
+here=${here#/dev/}
+
+dwl_pid=$(live_pid dwl)
+dwl_tty=$(tty_of dwl)
+
+restart_session() {
+	if [ -n "${dwl_pid:-}" ]; then
+		say "stopping dwl (pid $dwl_pid)"
+		root kill -TERM "$dwl_pid"
+		sleep 2
+	fi
+	# ly owns tty2 and puts its greeter back as soon as the session is gone.
+	ly_tty=$(tty_of ly)
+	ly_num=${ly_tty#tty}
+	case $ly_num in
+	[0-9]*) root chvt "$ly_num" ;;
+	*) say "ly is not running; start a desktop with: dwl-session" ;;
+	esac
+	exit 0
+}
+
+[ "${1:-}" = "--restart" ] && restart_session
+
+[ -n "$dwl_pid" ] || die "no dwl is running. Start a desktop with: dwl-session"
+conn=$(connector) || die "no connected HDMI output found"
+
+num=${dwl_tty#tty}
+case $num in
+[0-9]*) ;;
+*) die "cannot tell which VT dwl is on (tty '$dwl_tty')" ;;
+esac
+
+# Without an EDID the kernel offers only its fallback modes, which often do not
+# match the panel. A hotplug then hands dwl a picture it cannot show.
+if [ ! -s "$conn/edid" ]; then
+	cat >&2 <<-EOF
+	opengraphical: the monitor reports no EDID, so the kernel has no real mode
+	for it, and a hotplug cannot give dwl a picture.
+	  1. unplug the monitor from the wall for 10 seconds, then plug it back in
+	  2. run this again
+	EOF
+	exit 2
+fi
+
+say "switching to $dwl_tty and re-probing ${conn##*/}"
+root chvt "$num" || die "could not switch to $dwl_tty"
+sleep 1
+if ! root sh -c 'printf off > "$1/status"; sleep 1; printf detect > "$1/status"' sh "$conn"; then
+	die "could not re-probe ${conn##*/}"
+fi
+sleep 2
+
+# Clients see a wl_output only when the compositor has an output again.
+if XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$me} \
+	WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-0} \
+	timeout 5 wlr-randr 2>/dev/null | grep -q .; then
+	exit 0
+fi
+
+say "dwl still has no output"
+case $here in
+tty[0-9]*) root chvt "${here#tty}" ;;
+esac
+say "try: opengraphical --restart"
+exit 1
