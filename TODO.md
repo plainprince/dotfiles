@@ -157,10 +157,10 @@ wallpapers/           3 files, 16 MB
 - [x] `patches/dwl/01-config.patch`: `MODKEY = WLR_MODIFIER_LOGO`, borderpx 2,
       `gappx 8`, `TAGCOUNT 10`, greyscale palette
       (`root #000000 / border #222222 / focus #aaaaaa / urgent #ffffff`), rules
-      (`gimp` float, `firefox` → tag 9), `termcmd = st`, `browsercmd = chromium`,
+      (`gimp` float, `firefox` → tag 9), `termcmd = st`, `browsercmd = helium-browser`,
       `wmenu-run` menu, mfact 0.55 / nmaster 1 (dwl defaults already matched).
 - [x] Bind set (1:1 with `~/dwm/config.h`): `Mod+Space`/`Mod+d` menu,
-      `Mod+Return` st-wl, `Mod+Shift+Return` chromium, `j/k` focusstack,
+      `Mod+Return` st-wl, `Mod+Shift+Return` helium-browser, `j/k` focusstack,
       `Mod+=/+-` incnmaster, `Mod+Shift+=/+-` setmfact, `Mod+z` zoom, `Mod+Tab` view,
       `Mod+w` killclient, `Mod+t` togglefloating, `Mod+l` layout cycle,
       `Mod+m` monocle, `Mod+Shift+e` quit, `TAGKEYS 1-9,0` (view + tag only),

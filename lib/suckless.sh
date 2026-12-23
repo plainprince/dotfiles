@@ -85,7 +85,7 @@ sync_generated() { # <dir>
 }
 
 # Mod+Shift+Return spawns `browsercmd`, which 01-config.patch hard-codes to
-# chromium. Point the bind at the browser this machine actually has - the one
+# helium-browser. Point the bind at the browser this machine actually has - the one
 # ensure_browser() found or installed - or a firefox-only box gets a dead key.
 # Runs before sync_generated(): the edit goes into config.def.h, and that copy
 # overwrites config.h, which is what the build compiles.
