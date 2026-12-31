@@ -358,20 +358,14 @@ install_rust() {
 	have cargo || warn "cargo still missing; consider https://rustup.rs"
 }
 
-# Shell-only mode (servers): just what starship + oh-my-zsh need.
+# Shell-only mode (servers): dev + shell tools, but no GUI apps and no Wayland stack.
 install_shell_pkgs() {
-	info "installing shell tools"
+	info "installing shell/dev tools (no GUI apps)"
+	install_dev_tools
 	if [ "$PM" = pacman ]; then
-		arch_install_lenient git curl zsh starship
-	elif [ "$PM" = brew ]; then
-		pkg_install git curl zsh starship
-	else
-		pkg_install_lenient git curl zsh starship
+		ensure_aur_helper || true
 	fi
-	if ! have starship; then
-		note "starship not packaged here, using the official installer"
-		curl -fsSL https://starship.rs/install.sh | sh -s -- -y || warn "starship install failed"
-	fi
+	install_rice_tools
 }
 
 install_rice_tools() {

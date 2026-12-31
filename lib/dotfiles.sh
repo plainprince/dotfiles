@@ -95,8 +95,11 @@ starship_accepts() { # <config file>
 # The prompt is repo design (unlike zshrc/nvim, nothing here is machine specific),
 # so a differing local copy is kept as .bak and replaced: otherwise a fixed
 # starship.toml never reaches a machine that already has the broken one.
-install_starship_config() {
+# Style: single (monochrome, one line) or double (cyan bold, two lines).
+install_starship_config() { # [single|double]
+	local style="${1:-single}"
 	local src="$REPO_ROOT/configs/starship.toml"
+	[ "$style" = double ] && src="$REPO_ROOT/configs/starship-double.toml"
 	local dest="$HOME/.config/starship.toml"
 	if [ -e "$dest" ] && ! cmp -s "$src" "$dest"; then
 		cp "$dest" "$dest.bak"
@@ -117,14 +120,14 @@ install_starship_config() {
 # Shell-only mode (servers): starship, zshrc and oh-my-zsh, nothing else.
 install_shell_dotfiles() {
 	info "installing shell configs"
-	install_starship_config
+	install_starship_config "${PROMPT_STYLE:-single}"
 	install_config "$REPO_ROOT/configs/zshrc" "$HOME/.zshrc"
 	install_omz
 }
 
 install_dotfiles() {
 	info "installing configs"
-	install_starship_config
+	install_starship_config "${PROMPT_STYLE:-single}"
 	install_config "$REPO_ROOT/configs/cava/config" "$HOME/.config/cava/config"
 	install_config "$REPO_ROOT/configs/btop/btop.conf" "$HOME/.config/btop/btop.conf"
 	install_config "$REPO_ROOT/configs/mako/config" "$HOME/.config/mako/config"

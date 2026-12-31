@@ -21,38 +21,65 @@ export REPO_ROOT
 . "$REPO_ROOT/lib/github.sh"
 
 MODE=full
+PROMPT_STYLE=single
 
 usage() {
 	cat <<'EOF'
-usage: ./setup.sh [--full | --shell-only]
+usage: ./setup.sh [--full | --shell-only] [--prompt=single|double]
   --full        install the whole rice (default)
-  --shell-only  servers: only shell tools + starship/omz/zsh configs
+  --shell-only  servers: shell tools + starship/omz/zsh configs
+  --prompt=...  starship style: single (default) or double
 EOF
 }
 
 # Ask which mode to run, unless --full or --shell-only was given.
 # Non-interactive runs (no tty on stdin) take the full setup.
 ask_mode() {
-	case "${1:-}" in
-	--full) MODE=full; return 0 ;;
-	--shell-only | --shell) MODE=shell; return 0 ;;
+	local arg="${1:-}"
+	local arg_set=0
+	case "$arg" in
+	--full) MODE=full; arg_set=1 ;;
+	--shell-only | --shell) MODE=shell; arg_set=1 ;;
+	--prompt=*) PROMPT_STYLE="${arg#--prompt=}"; arg_set=1 ;;
 	-h | --help) usage; exit 0 ;;
 	'') ;;
-	*) usage >&2; die "unknown option: $1" ;;
+	*) usage >&2; die "unknown option: $arg" ;;
 	esac
+
+	case "$PROMPT_STYLE" in
+	single | double) ;;
+	*) PROMPT_STYLE=single ;;
+	esac
+
 	if [ ! -t 0 ]; then
-		MODE=full
+		[ "$arg_set" = 0 ] && MODE=full
+		[ -z "${PROMPT_STYLE:-}" ] && PROMPT_STYLE=single
 		return 0
 	fi
-	printf '\n%sWhich setup?%s\n' "$B" "$Z"
-	printf '  1) full        packages, rice (dwl/Ly/etc.), dotfiles, gh\n'
-	printf '  2) shell-only  servers: shell tools + starship/omz/zsh configs only\n'
+
+	if [ "$arg_set" = 0 ]; then
+		printf '\n%sWhich setup?%s\n' "$B" "$Z"
+		printf '  1) full        packages, rice (dwl/Ly/etc.), dotfiles, gh\n'
+		printf '  2) shell-only  servers: shell tools + starship/omz/zsh configs only\n'
+		printf 'Choice [1]: '
+		local answer=
+		read -r answer || true
+		case $answer in
+		2 | s | S | shell | shell-only) MODE=shell ;;
+		*) MODE=full ;;
+		esac
+	fi
+
+	# secondary prompt: which shell prompt style to install
+	printf '\n%sPrompt style:%s\n' "$B" "$Z"
+	printf '  1) single-line monochrome (default)\n'
+	printf '  2) double-line, cyan bold\n'
 	printf 'Choice [1]: '
-	local answer=
-	read -r answer || true
-	case $answer in
-	2 | s | S | shell | shell-only) MODE=shell ;;
-	*) MODE=full ;;
+	local pp=
+	read -r pp || true
+	case $pp in
+	2 | d | D | double) PROMPT_STYLE=double ;;
+	*) PROMPT_STYLE=single ;;
 	esac
 }
 
