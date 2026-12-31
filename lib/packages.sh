@@ -358,6 +358,22 @@ install_rust() {
 	have cargo || warn "cargo still missing; consider https://rustup.rs"
 }
 
+# Shell-only mode (servers): just what starship + oh-my-zsh need.
+install_shell_pkgs() {
+	info "installing shell tools"
+	if [ "$PM" = pacman ]; then
+		arch_install_lenient git curl zsh starship
+	elif [ "$PM" = brew ]; then
+		pkg_install git curl zsh starship
+	else
+		pkg_install_lenient git curl zsh starship
+	fi
+	if ! have starship; then
+		note "starship not packaged here, using the official installer"
+		curl -fsSL https://starship.rs/install.sh | sh -s -- -y || warn "starship install failed"
+	fi
+}
+
 install_rice_tools() {
 	info "installing shell/rice tools"
 	if [ "$PM" = pacman ]; then
@@ -558,12 +574,12 @@ install_wayland_pkgs() {
 		libpixman-1-dev libfontconfig-dev libfreetype-dev libimlib2-dev libfcft-dev libtllist-dev zlib1g-dev \
 		libxcb1-dev libxcb-icccm4-dev \
 		libpam0g-dev \
-		swaybg wmenu wlr-randr xwayland grim slurp ;;
+		swaybg wmenu wlr-randr xwayland grim slurp libnotify-bin mako-notifier ;;
 	dnf | yum | rpm-ostree) pkg_install_lenient \
 		wlroots-devel wayland-devel wayland-protocols-devel libxkbcommon-devel libinput-devel \
 		pixman-devel fontconfig-devel freetype-devel imlib2-devel fcft-devel tllist-devel zlib-devel \
 		libxcb-devel xcb-util-wm-devel pam-devel \
-		swaybg wmenu wlr-randr xorg-x11-server-Xwayland grim slurp ;;
+		swaybg wmenu wlr-randr xorg-x11-server-Xwayland grim slurp libnotify mako ;;
 	# ly is built from source (patched): see lib/session.sh
 	# NOTE: the 0.20 library is the versioned 'wlroots0.20' package, not
 	# 'wlroots' (which tracks the latest major and, via paru, matches several
@@ -578,16 +594,16 @@ install_wayland_pkgs() {
 		arch_install_lenient \
 			wlroots0.20 wayland wayland-protocols libxkbcommon libinput pixman fontconfig freetype2 \
 			imlib2 fcft tllist zlib libxcb xcb-util-wm pam \
-			swaybg wlr-randr xorg-xwayland grim slurp
+			swaybg wlr-randr xorg-xwayland grim slurp libnotify mako
 		;;
 	zypper) pkg_install_lenient wlroots-devel wayland-devel libxkbcommon-devel fcft-devel \
 		imlib2-devel pixman-devel fontconfig-devel freetype2-devel tllist-devel libxcb-devel xcb-util-wm-devel \
 		pam-devel \
-		swaybg wmenu wlr-randr grim slurp ;;
+		swaybg wmenu wlr-randr grim slurp libnotify-tools mako ;;
 	apk) pkg_install_lenient wlroots-dev wayland-dev wayland-protocols libxkbcommon-dev fcft-dev \
 		imlib2-dev pixman-dev fontconfig-dev freetype-dev tllist-dev \
 		linux-pam-dev libxcb-dev \
-		swaybg wmenu wlr-randr grim slurp ;;
+		swaybg wmenu wlr-randr grim slurp libnotify mako ;;
 	xbps)
 		# Void versions wlroots like Arch does. 0.20 is what the pinned dwl
 		# needs; an older one at least lets the build reach the pkg-config check.
@@ -595,7 +611,7 @@ install_wayland_pkgs() {
 			|| warn "void: no wlroots 0.19/0.20 package (dwl needs 0.20)"
 		pkg_install_lenient wayland wayland-protocols libxkbcommon libinput pixman \
 			fontconfig freetype imlib2 fcft tllist zlib libxcb xcb-util-wm linux-pam \
-			swaybg wmenu wlr-randr xorg-server-xwayland grim slurp ;;
+			swaybg wmenu wlr-randr xorg-server-xwayland grim slurp libnotify mako ;;
 	emerge)
 		# portage atoms; USE flags and the wlroots version are the user's call,
 		# so this is best effort and the build step names what is missing.
@@ -604,9 +620,9 @@ install_wayland_pkgs() {
 			media-libs/freetype media-libs/imlib2 gui-libs/fcft dev-libs/tllist sys-libs/zlib \
 			x11-libs/libxcb x11-libs/xcb-util-wm sys-libs/pam \
 			gui-apps/swaybg gui-apps/wmenu x11-misc/wlr-randr x11-base/xwayland \
-			gui-apps/grim gui-apps/slurp ;;
+			gui-apps/grim gui-apps/slurp x11-libs/libnotify gui-apps/mako ;;
 	*)
-		warn "no Wayland package list for $PM ($PM_FAMILY): install wlroots 0.20, wayland, wayland-protocols, libxkbcommon, libinput, pixman, fontconfig, freetype, imlib2, fcft, tllist, zlib, libxcb + xcb-util-wm, pam and swaybg/wmenu, grim, slurp, then re-run"
+		warn "no Wayland package list for $PM ($PM_FAMILY): install wlroots 0.20, wayland, wayland-protocols, libxkbcommon, libinput, pixman, fontconfig, freetype, imlib2, fcft, tllist, zlib, libxcb + xcb-util-wm, pam, swaybg/wmenu, grim, slurp, libnotify (notify-send) and mako (notification daemon), then re-run"
 		;;
 	esac
 	install_wmenu

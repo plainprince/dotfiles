@@ -111,8 +111,8 @@ index 4901e7a..0c25c16 100644
 -	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_period,      tagmon,           {.i = WLR_DIRECTION_RIGHT} },
 +
 +	/* Screenshots: Super+P full screen, Super+Shift+P region */
-+	{ MODKEY,                    XKB_KEY_p,           spawn,            SHCMD("mkdir -p \"$HOME/Pictures/Screenshots\"; f=\"$HOME/Pictures/Screenshots/$(date +%Y%m%d-%H%M%S).png\"; grim \"$f\" && { command -v notify-send >/dev/null 2>&1 && notify-send 'Screenshot saved' \"$f\"; true; }") },
-+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_p,           spawn,            SHCMD("mkdir -p \"$HOME/Pictures/Screenshots\"; f=\"$HOME/Pictures/Screenshots/$(date +%Y%m%d-%H%M%S).png\"; g=$(slurp) && [ -n \"$g\" ] && grim -g \"$g\" \"$f\" && { command -v notify-send >/dev/null 2>&1 && notify-send 'Screenshot saved' \"$f\"; true; }") },
++	{ MODKEY,                    XKB_KEY_p,           spawn,            SHCMD("mkdir -p \"$HOME/Pictures/Screenshots\"; f=\"$HOME/Pictures/Screenshots/$(date +%Y%m%d-%H%M%S).png\"; grim \"$f\" && { ( command -v notify-send >/dev/null 2>&1 && timeout 2 notify-send 'Screenshot saved' \"$f\" ) >/dev/null 2>&1 & true; }") },
++	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_p,           spawn,            SHCMD("mkdir -p \"$HOME/Pictures/Screenshots\"; f=\"$HOME/Pictures/Screenshots/$(date +%Y%m%d-%H%M%S).png\"; g=$(slurp) && [ -n \"$g\" ] && grim -g \"$g\" \"$f\" && { ( command -v notify-send >/dev/null 2>&1 && timeout 2 notify-send 'Screenshot saved' \"$f\" ) >/dev/null 2>&1 & true; }") },
  	TAGKEYS(                     XKB_KEY_1,           0),
  	TAGKEYS(                     XKB_KEY_2,           1),
  	TAGKEYS(                     XKB_KEY_3,           2),

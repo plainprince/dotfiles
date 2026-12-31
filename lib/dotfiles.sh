@@ -114,11 +114,20 @@ install_starship_config() {
 		|| warn "starship cannot load $dest - the prompt falls back to its defaults"
 }
 
+# Shell-only mode (servers): starship, zshrc and oh-my-zsh, nothing else.
+install_shell_dotfiles() {
+	info "installing shell configs"
+	install_starship_config
+	install_config "$REPO_ROOT/configs/zshrc" "$HOME/.zshrc"
+	install_omz
+}
+
 install_dotfiles() {
 	info "installing configs"
 	install_starship_config
 	install_config "$REPO_ROOT/configs/cava/config" "$HOME/.config/cava/config"
 	install_config "$REPO_ROOT/configs/btop/btop.conf" "$HOME/.config/btop/btop.conf"
+	install_config "$REPO_ROOT/configs/mako/config" "$HOME/.config/mako/config"
 	install_btop_theme
 	install_config "$REPO_ROOT/configs/zshrc" "$HOME/.zshrc"
 	install_nvim_config

@@ -20,14 +20,62 @@ export REPO_ROOT
 # shellcheck source=lib/github.sh
 . "$REPO_ROOT/lib/github.sh"
 
+MODE=full
+
+usage() {
+	cat <<'EOF'
+usage: ./setup.sh [--full | --shell-only]
+  --full        install the whole rice (default)
+  --shell-only  servers: only shell tools + starship/omz/zsh configs
+EOF
+}
+
+# Ask which mode to run, unless --full or --shell-only was given.
+# Non-interactive runs (no tty on stdin) take the full setup.
+ask_mode() {
+	case "${1:-}" in
+	--full) MODE=full; return 0 ;;
+	--shell-only | --shell) MODE=shell; return 0 ;;
+	-h | --help) usage; exit 0 ;;
+	'') ;;
+	*) usage >&2; die "unknown option: $1" ;;
+	esac
+	if [ ! -t 0 ]; then
+		MODE=full
+		return 0
+	fi
+	printf '\n%sWhich setup?%s\n' "$B" "$Z"
+	printf '  1) full        packages, rice (dwl/Ly/etc.), dotfiles, gh\n'
+	printf '  2) shell-only  servers: shell tools + starship/omz/zsh configs only\n'
+	printf 'Choice [1]: '
+	local answer=
+	read -r answer || true
+	case $answer in
+	2 | s | S | shell | shell-only) MODE=shell ;;
+	*) MODE=full ;;
+	esac
+}
+
 summary() {
 	info "done"
 }
 
 main() {
+	ask_mode "${1:-}"
 	banner
 	detect_platform
 	require_sudo
+
+	if [ "$MODE" = shell ]; then
+		info "mode: shell-only (server)"
+		pkg_sync
+		ensure_homebrew # macOS: brew is the package manager
+		install_shell_pkgs
+		install_shell_dotfiles
+		summary
+		return 0
+	fi
+
 	ensure_homebrew # macOS: brew is the package manager
 	pkg_sync
 

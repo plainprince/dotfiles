@@ -8,6 +8,11 @@
 wallpaper=${WALLPAPER:-$HOME/Pictures/Wallpapers/himalayan-mountains.png}
 [ -f "$wallpaper" ] && swaybg -i "$wallpaper" -m fill </dev/null >/dev/null 2>&1 &
 
+# Notifications: start mako when installed, so notify-send has a daemon to talk to.
+if command -v mako >/dev/null 2>&1 && ! pgrep -x mako >/dev/null 2>&1; then
+	mako </dev/null >/dev/null 2>&1 &
+fi
+
 # Status text goes to the running bar over its socket; wait until it exists.
 (
 	until timeout 2 dwlb -status all " " </dev/null >/dev/null 2>&1; do sleep 1; done

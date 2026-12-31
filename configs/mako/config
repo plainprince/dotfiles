@@ -1,0 +1,12 @@
+# mako notification daemon: greyscale like the dwl bar.
+font=FiraCode Nerd Font 10
+background-color=#000000e0
+text-color=#ccccccff
+border-color=#aaaaaaff
+border-size=2
+border-radius=0
+padding=10
+margin=10
+anchor=top-right
+default-timeout=5000
+max-visible=3
