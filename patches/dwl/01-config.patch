@@ -58,7 +58,7 @@ index 4901e7a..0c25c16 100644
 -static const char *termcmd[] = { "foot", NULL };
 -static const char *menucmd[] = { "wmenu-run", NULL };
 +static const char *termcmd[] = { "st-wl", NULL };
-+static const char *browsercmd[] = { "chromium", NULL };
++static const char *browsercmd[] = { "helium-browser", NULL };
 +static const char *menucmd[] = {
 +	"wmenu-run",
 +	"-i",

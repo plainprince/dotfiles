@@ -471,7 +471,7 @@ font_missing() { # <reason>
 # installing anything (see set_dwl_browser in lib/suckless.sh).
 detect_browser() {
 	local b
-	for b in firefox firefox-esr chromium chromium-browser google-chrome \
+	for b in firefox firefox-esr helium-browser helium chromium chromium-browser google-chrome \
 	         google-chrome-stable librewolf brave-browser vivaldi; do
 		if have "$b"; then
 			printf '%s' "$b"
